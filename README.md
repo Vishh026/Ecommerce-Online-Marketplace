@@ -1,86 +1,45 @@
-Installing express mongoose nodemon dotenv bcrypt
-npm install express-validator cookie-parser cors
+## Microservices Backend (Monorepo)
 
-1.creating server + connect to db
-2.routing + import the contorllers in router
-3.build controller + middleware + validation
+This repository contains an e-commerce backend split into multiple Node.js microservices. Each service lives in its own subfolder and runs independently.
 
+### Services
 
-/registerUser 
-1.get user all data = req.body
-2.check user alredy exist or not
-3.hash pass => bcryptjs
-4.create new user
-5.create jwt token
-6.pass token in cookies
-7.send response = "USER CREATED"
+- **Auth** (`Auth/`) — authentication + JWT + Redis token blacklist — port **3000**
+- **Products** (`Products/`) — product catalog + ImageKit uploads — port **3001**
+- **Cart** (`Cart/`) — cart operations — port **3002**
+- **Orders** (`Orders/`) — order creation/management — port **3003**
+- **Payment** (`Payment/`) — Razorpay integration — port **3004**
+- **AI Buddy** (`ai-buddy/`) — assistant/chat service — port **3006**
+- **Notification** (`Notification/`) — email + PDF generation — port **3007**
+- **Seller Dashboard** (`seller-Dashboard/`) — seller analytics/ops + Redis — port **3008**
 
+### How services communicate (RabbitMQ)
 
-/loginuser 
-1.get user  from req.body
-2.validate user emial
-3.hash pasword + validate
-4.isPassvalidate =>create token 
-5.send he token in cookie
+Services publish and consume messages using RabbitMQ via `amqplib`. Each service that participates connects using `RABBIT_URL` and communicates asynchronously through queues (event-driven workflow).
 
+### Environment setup (no secrets in git)
 
-/auth-middleware
-get the token 
-validate token
-verify token with jwt secret  via userid
-get the user form model +validate
-put req.user = user
-next()
+Each service includes a `.env.example`. Copy it to `.env` in the same folder and fill in real values:
 
+```bash
+copy .env.example .env
+```
 
+The root `.gitignore` excludes all `.env` files, so secrets won’t be committed.
 
-TOKEN (2types)
-= blacklisting token using the rabbitmq
-= create database on redis io => launch instance => add  secrets(port ,host ,passowrd)
+### Running locally
 
+Prerequisites:
+- Node.js (for each service)
+- MongoDB (for services that use `MONGO_URI`)
+- RabbitMQ (for services that use `RABBIT_URL`)
+- Redis (used by `Auth` and `seller-Dashboard`)
 
+From a service folder (example: `Auth/`):
 
+```bash
+npm install
+npm run dev
+```
 
-
-how to use langChain
-- install @langchain/langgraph @langchain/core @langchain/google-genai zod axios
-- replacement of google gen ai => openAi
-- REPLCEMENT OF OPEN AI => ollama pull llama3
-
-
-
-langGraph 
- start=> chat => tool => end
- start=> chat => end
- chat=> tool=> end
- chat=> tool=> chat=>    => end
-
-
-notifiaction service  => queue(holds all request.eg.user register ,user login)  =>   email servicce
-
-payment service  => queue(holds all request.eg.user register ,user login)  =>   email servicce
-
-
-queue genrated by RabbitMQ
-
-RabbitMq => used to coomunicate two services to each other(Genrating the queue)
--> it provide only one service free => 
-=> cloudMQP => creeate instance => get the url => save in .env file(RABBIT_URL)
-=> AMQPlib => install => src/broker/broker.js => crete connect function(connect to server) => export connection,connect func,channel
-=> crete to func => publishToQuetion(push msg in queue)  or 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+Repeat for each service you want to run.

@@ -2,6 +2,7 @@ const express = require("express");
 const authRouter = require('./routes/auth.route')
 const userRouter = require('./routes/user.route')
 
+
 const cors = require('cors')
 const cookieParser = require('cookie-parser');
 const errorHandler = require("./middlewares/errorHandler.middleware");
@@ -14,7 +15,7 @@ app.use(cors())
 app.use(express.json())
 app.use(cookieParser())
 
-router.get("/", (req, res) => {
+app.get("/", (req, res) => {
   res.status(200).send("Auth service Ruunning...");
 });
 
